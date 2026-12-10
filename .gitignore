@@ -1,0 +1,30 @@
+# Python / Env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+
+# Large model weights & checkpoints
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+models/
+checkpoints/
+outputs/
+
+# Large media & datasets
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.tar.gz
+*.zip
