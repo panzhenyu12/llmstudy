@@ -92,7 +92,7 @@ colab skill > ~/.agents/skills/colab-operator/SKILL.md
 | :--- | :--- | :--- | :--- | :--- |
 | **`T4` 标准版** | 15 GB / 12.7 GB / 112 GB | ~1.1 CU/h | ~180 h | 容易 OOM，仅适合 8B–14B 小模型 |
 | **`T4 --high-mem`** | 15 GB / ~51 GB / 236 GB | ~1.6–1.7 CU/h | ~120 h | 约 1/3 层溢到 CPU，仅 ~8–15 tok/s，单价几乎与 L4 持平，**不划算** |
-| **`L4`（强烈推荐）** | **24 GB / 52 GB / 236 GB** | **~1.5–2.5 CU/h** | **~80–130 h** | **性价比之王**：全进显存 21.6 GB + `mmproj` + 32K 上下文，实测 **36.8 tok/s**；整轮部署+测试仅耗 **1.47 CU** |
+| **`L4`（强烈推荐）** | **24 GB / 52 GB / 236 GB** | **~1.5–2.5 CU/h** | **~80–130 h** | **性价比之王**：实测 32K+`mmproj` 占 21.6 GB（**36.8 tok/s**）；拉到 **200K（`204800`）+ `mmproj`** 占 21.2 GB（**30.0 tok/s**），零 OOM；整轮部署+测试仅耗 **1.47 CU** |
 | **`A100` (40/80 GB)** | 40/80 GB / 84 GB+ / 236 GB | ~6.7–13+ CU/h | ~15–30 h | 适合超长上下文、FP8 vLLM 或大规模训练，跑完即关 |
 | **`H100` / `G4`** | 80 GB / 96 GB | ~18 CU/h | ~11 h | 极限算力/NVFP4 场景按需开启 |
 
@@ -251,6 +251,6 @@ colab usage      # 确认 Usage rate: 0.00/hr 及剩余 compute units
 ## 8. 配套可复用脚本
 
 - [scripts/prep_l4_llama.py](./scripts/prep_l4_llama.py)：在 Colab L4 上自动拉取最新预编译 CUDA 12.8 `llama.cpp`、合并 `cudart`、配置 `ldconfig`、验证 `CUDA0` 并写入提问脚本
-- [scripts/start_server.sh](./scripts/start_server.sh)：L4 最优参数启动 `llama-server`（18080 端口、`--fit on -np 1 -c 32768`、`mmproj` 多模态）
+- [scripts/start_server.sh](./scripts/start_server.sh)：L4 最优参数启动 `llama-server`（18080 端口、`--fit on -np 1 -c 204800`、`mmproj` 多模态）
 - [scripts/ask.py](./scripts/ask.py)：单次流式提问 CLI（支持 `--think`）
 - [scripts/chat.py](./scripts/chat.py)：多轮交互式命令行对话 CLI（支持 `--think`、`/clear`）

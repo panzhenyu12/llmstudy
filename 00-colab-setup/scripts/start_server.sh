@@ -7,7 +7,7 @@ sleep 1
 MODEL="${MODEL:-/content/models/Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf}"
 MMPROJ="${MMPROJ:-/content/models/mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf}"
 PORT="${PORT:-18080}"
-CTX="${CTX:-32768}"
+CTX="${CTX:-204800}"
 EXTRA_ARGS="${1:-}"
 
 MMPROJ_FLAG=()
