@@ -6,6 +6,7 @@
 
 - [ROADMAP.md](./ROADMAP.md)：总学习路线（`U01`–`U20`）与 Colab 200 点数账本
 - [TODAY.md](./TODAY.md)：当日 2 小时行动清单（工作日早上 9:00 自动顺延/推进）
+- [`00-colab-setup/`](./00-colab-setup/README.md)：Colab CLI 安装、Antigravity 联动、显存/200 点选型、Google Drive + `llama.cpp` L4 部署与 SSH WebUI 端口隧道完整手册
 - `01-llm-training/`：SFT / QLoRA / GGUF / DPO / GRPO 数据与训练脚本
 - `02-agent/`：Tool Calling、ReAct 循环、MCP Server、RAG/Memory 与 Eval
 - `03-video-gen/`：Diffusers、ComfyUI Workflow、视频加速与 LoRA 微调实验
