@@ -1,186 +1,157 @@
-# AI 工程实战学习路线（2 小时单元制 · 自动顺延）
+# AI 网安后训练与双飞轮 RSI 实战路线（2 小时单元制 · 严格按勾选推进）
 
-> **使用方式**
-> - 每个单元设计为 **~2 小时**（工作日碎片化友好），不绑定固定日期。
-> - 完成后把对应子任务从 `- [ ]` 改为 `- [x]`；若消耗了 Colab 点数，在「点数账本」里顺手记一笔。
-> - 每个工作日早上 9:00（Asia/Shanghai）会自动读取本文件与 [TODAY.md](./TODAY.md)：
->   - **未完成**：自动顺延剩余子项到当天，不堆新任务；
->   - **已完成**：自动推进到下一个未完成单元。
+> **核心终局目标**
+> 基于 **`Muse-Glimmer-1.5-30B-Uncensored`**（已部署验证的 30B 去审查主力模型），采取 **「HF 精选子集冷启动 + 本地 Mac 靶场（0 点） + 白盒为主线（70%）/ CTF 为副线（30%）→ 黑盒逻辑第二波切入」** 战略，系统掌握 **LLM 训练全貌（Pretrain / SFT / DPO / GRPO）**，结合本地 **[`pagent` + `cmd/rsi`](./02-agent/pagent/docs/RSI_BLUEPRINT.md)** 双飞轮与蒸馏后的 GitHub 网安 Skills，落地授权代码审计、CTF 与合法漏洞赏金（SRC / Bug Bounty）闭环。
+>
+> **合规与执行铁律**
+> - **严格授权边界**：所有测试与轨迹采集仅限本地靶场、CTF 平台、明确授权的开源代码审计及合法 Bug Bounty / SRC 范围内资产；高危操作强制经过 `pagent` Scope 白名单与 HITL 审批门禁。
+> - **2 小时单元制 · 未勾选绝不推进**：每个单元设计为 **~2 小时**；**只要当前单元仍有未勾选的 `- [ ]` 项，就只顺延当前单元，绝不提前生成下一单元的学习笔记、脚本或任务**。
+> - **自动同步**：每个工作日早上 9:00（Asia/Shanghai）读取本文件与 [TODAY.md](./TODAY.md)，同步已勾选的 `- [x]`；全部勾选后才将当前单元标为 `done` 并生成下一单元材料。
 
 ---
 
 ## Colab 200 点数账本
 
 - **总预算**：200 点
-- **已消耗**：4.22 点
-- **剩余预算**：195.78 点
+- **已消耗**：11.82 点
+- **剩余预算**：188.18 点
 
 | 阶段 | 预算点数 | 实耗点数 | 推荐算力 |
 | :--- | :---: | :---: | :--- |
-| 阶段一：LLM 训练实战（U01–U05） | 45 | 0 | 本地 Mac + Colab L4 |
-| 阶段二：Agent 工程实战（U06–U10） | 5 | 0 | 本地 Mac（基本 0 点） |
-| 阶段三：视频生成实战（U11–U15） | 80 | 0 | Colab L4 / A100 |
-| 阶段四：三合一综合项目（U16–U20） | 35 | 0 | 本地 Mac + Colab L4 |
-| 机动缓冲（OOM/重跑/自由探索） | 35 | 4.22 | — |
+| 阶段一：AI 训练全貌与网安后训练底座（U01–U04） | 35 | 0 | 本地 Mac + Colab L4 / A100 |
+| 阶段二：`pagent` 网安武装与双飞轮数据工厂（U05–U08） | 25 | 0 | 本地 Mac + Colab A100 |
+| 阶段三：RLVR / GRPO 推理强化与 RSI 演化（U09–U12） | 75 | 0 | 本地 Mac + Colab A100 / L4 |
+| 阶段四：白盒 / 黑盒 / CTF 实战与赏金闭环（U13–U16） | 28 | 0 | 本地 Mac + Colab L4 |
+| 机动缓冲（前期模型选型探索 / OOM / 重跑） | 37 | 11.82 | — |
 
-> **省点铁律**：写代码、洗数据、调 Prompt 全在本地 Mac；Colab 连上 GPU 后只跑训练/推理，**跑完立刻断开 Runtime**；开卡前先看右上角实时费率。
+> **省点铁律**：写代码、洗数据、调 `pagent` 与靶场环境全在本地 Mac（0 点）；Colab 开卡前先确认费率，优先 `colab --public-api new`（或 `colab run`），**跑完立刻 `colab stop` 并回填实耗点数**。
 
 ---
 
-## 阶段一：LLM 训练与微调实战（U01–U05 · 预算 ~45 点）
+## 阶段一：AI 训练全貌与网安后训练底座（U01–U04 · 预算 ~35 点）
 
-### U01 · 训练全景图、显存账本与数据准备
+### U01 · AI 训练全景图、30B 显存账本与网安 SFT 数据规范
 - **环境**：本地 Mac（0 点） | **状态**：`in_progress`
-- [ ] 梳理 Pretrain / SFT / DPO / GRPO 各自的数据格式与适用场景（写 1 页笔记）
-- [ ] 手算 7B 模型全量微调 vs LoRA vs QLoRA 的显存占用（参数 + 梯度 + 优化器 + 激活）
-- [ ] 选定一个垂直微调小场景（建议：**视频生成英文运镜 Prompt 改写助手**，方便第 4 阶段复用）
-- [ ] 在本地准备好 200~500 条 JSONL 格式（ChatML/Alpaca）SFT 数据并做基础去重校验
-- **验收标准**：本地生成可直接喂给 Unsloth/TRL 的 `sft_train.jsonl` 与 `sft_val.jsonl`。
+- [ ] 通读 AI 训练四阶段（Pretrain / SFT / DPO / GRPO）与 RL 十大核心概念，能口头说清为什么网安能力必须靠“推理 + 工具验证轨迹”而不是死背 CVE 文本
+- [ ] 用显存估算脚本对比 **7B vs `Muse-Glimmer-1.5-30B-Uncensored`（27.8B LM + 202K 词表）** 的全量 / LoRA / QLoRA（含 `offload_embedding`）显存账本，明确 L4 (24GB) 与 A100 (40/80GB) 的边界
+- [ ] 检查网安 SFT 种子格式（覆盖白盒审计、黑盒 Web/API 逻辑分析、CTF 推理链三类授权场景），理解“保留思考过程（Reasoning Trace）”对 Muse Glimmer 的关键意义
+- [ ] 本地跑通 `prepare_sft_data.py` 校验与切分脚本，并至少亲手补充 10~20 条高质量网安审计/CTF 样本进入 `raw.jsonl`（验收：生成干净的 `sft_train.jsonl` 与 `sft_val.jsonl`）
+- **验收标准**：建立完整的 LLM 训练心智模型，产出可直接喂给 Unsloth/TRL 的网安 SFT 种子训练集与验证集。
 
-### U02 · 用 Unsloth 跑通 7B/8B 模型 QLoRA SFT
-- **环境**：Colab L4（~10 点） | **状态**：`todo`
-- [ ] 在本地写好训练脚本/Notebook（`Unsloth` + `FastLanguageModel` + `SFTTrainer`，4-bit 加载 Qwen2.5/Qwen3-7B/8B）
-- [ ] 上传数据集到 Colab，用 L4 跑通 1~3 epoch SFT，观察 `train_loss` 与 `eval_loss`
-- [ ] 对比微调前后 5 个验证样本的输出差异，保存 LoRA adapter 到 Google Drive
-- [ ] 跑完立即断开 Runtime 并记录实际点数消耗
-- **验收标准**：Drive 中保存可用 LoRA adapter，验证集输出风格明显向目标靠拢。
+### U02 · `Muse-Glimmer-1.5-30B-Uncensored` HF 精选子集 QLoRA SFT 冷启动
+- **环境**：Colab L4 / A100（~15 点） | **状态**：`todo`
+- [ ] 在本地抽取并清洗冷启动数据集（2k~5k 条高纯度：`trendmicro-ailab/Primus-Reasoning` 精选子集 + U01 审计格式样本 + ~20% 通用代码推理防遗忘数据；**剔除拒答模板，避免把去审查模型重新训回过度拒答**）
+- [ ] 本地备好 Unsloth QLoRA 训练脚本（4-bit 动态量化 + `offload_embedding=True` + 冻结视觉塔，仅微调语言层 Attention/MLP）
+- [ ] 在 Colab 上跑通 1~3 epoch 首通实验，监控 `train_loss` / `eval_loss` 与峰值显存，对比微调前后 5 道审计题差异并保存 LoRA adapter 到 Google Drive
+- [ ] 跑完立即 `colab stop` 并记录实耗点数
+- **验收标准**：跑通 `Muse-Glimmer-1.5-30B-Uncensored` 端到端冷启动 QLoRA 微调，Drive 留存可用 LoRA adapter。
 
-### U03 · LoRA 合并、量化导出 GGUF 与本地 `llama.cpp` 闭环
-- **环境**：Colab L4（~10 点） + 本地 Mac | **状态**：`todo`
-- [ ] 在 Colab 上将 U02 的 LoRA 权重 merge 回基座模型，并导出 `Q4_K_M` GGUF（Unsloth 内置 `save_pretrained_gguf` 或 `llama.cpp`）
-- [ ] 下载 GGUF 到本地 `/Users/modao/work/llm/`，用现有 `llama.cpp` 跑通交互推理与 `llama-server`
-- [ ] 对比本地微调版与原版基座在 10 个测试题上的响应速度、格式稳定性和质量
-- **验收标准**：完成“Colab 训练 → GGUF 导出 → 本地 Mac 推理”全链路闭环。
+### U03 · LoRA 合并、GGUF 量化导出与 `pagent` 接入闭环
+- **环境**：Colab L4/A100（~10 点） + 本地 Mac | **状态**：`todo`
+- [ ] 将 U02 的 LoRA adapter 合并/挂载并导出 `IQ4_XS`（或 `Q4_K_M`）GGUF，在 Colab L4 上通过 `llama-server`（18080 端口 + SSH 隧道）拉起 OpenAI-compatible 推理服务
+- [ ] 配置 `02-agent/pagent` 连接该 `Muse-Glimmer-1.5-30B-Uncensored` 推理端点，验证多轮工具调用、Thinking 输出与流式响应
+- [ ] 对比微调版与原版在 10 道白盒/黑盒/CTF 基础题上的工具调用成功率、速度与分析质量
+- **验收标准**：打通“Colab 训练 → GGUF 部署 → `pagent` 驱动调用”完整闭环。
 
-### U04 · TRL 生态与 DPO 偏好对齐实战
-- **环境**：Colab L4（~10 点） | **状态**：`todo`
-- [ ] 构造 100~200 条偏好数据（`prompt / chosen / rejected`），重点区分“高质量输出”与“常见烂输出”
-- [ ] 用 `TRL` 的 `DPOTrainer`（配合 LoRA）在 Colab L4 上跑通小规模偏好对齐
-- [ ] 观察 `rewards/margins` 与 `rewards/accuracies` 曲线，抽测 5 个案例对比 SFT 与 DPO 差异
-- **验收标准**：理解 DPO 核心超参（`beta`、学习率），并能根据奖励曲线判断是否过拟合。
-
-### U05 · GRPO（可验证奖励强化学习）入门实战
-- **环境**：Colab L4（~15 点） | **状态**：`todo`
-- [ ] 理解 GRPO 与 PPO 的核心区别（去掉 Critic 模型、组内相对优势）及 Reward Function 设计
-- [ ] 使用 Unsloth/TRL 官方 GRPO 模板，针对可验证规则（如严格 JSON/XML 格式 + 长度/关键词规则或数学题）定义 2~3 个奖励函数
-- [ ] 在 Colab L4 上跑通 100~300 steps，观察 reward 曲线变化并保存 checkpoint
-- **验收标准**：亲手写过可运行的 Reward Function 并看到模型输出随 GRPO 步数收敛。
+### U04 · 本地 Mac 靶场底座（0 点）与 `eval/sec-*` 冻结基准线
+- **环境**：本地 Mac（Docker / OrbStack 跑靶场，绝不在 Colab 挂靶场） + Colab L4 推理（~10 点） | **状态**：`todo`
+- [ ] 在本地 Mac Docker/OrbStack 搭好合法靶场（OWASP Juice Shop / DVWA）并准备精选开源漏洞修复前代码快照（以 GitHub CVE 修复 commit diff 作为免费 Ground Truth）
+- [ ] 复用 `02-agent/pagent` 的 `cmd/rsi` 评测框架，构建首批冻结网安评测集 `eval/sec-bench`（**白盒 70% + CTF/靶场 30%** 为主，加 2 道无工具纯推理哨兵题）
+- [ ] 跑通 `rsi smoke` 与 `rsi baseline`，测出原版与 U02 冷启动版 `Muse-Glimmer-1.5-30B-Uncensored` 的真实通过率、Token 成本与 Top 3 失败模式
+- **验收标准**：拥有不可篡改的 `eval/sec-bench` 冻结题库与基线成绩单，后续一切优化用数据说话。
 
 ---
 
-## 阶段二：Agent 工程与系统实战（U06–U10 · 预算 ~5 点）
+## 阶段二：`pagent` 网安武装与双飞轮数据工厂（U05–U08 · 预算 ~25 点）
 
-### U06 · Function Calling 与结构化输出底座
-- **环境**：本地 Mac（0 点，用本地 `llama-server` 或 API） | **状态**：`todo`
-- [ ] 用 Python 直接调用 OpenAI-compatible 接口（不依赖框架），实现多工具 JSON Schema 定义与 Tool Calling 解析
-- [ ] 实现 Pydantic 校验 + 失败自动回传错误信息让模型自我修正（Retry Loop）
-- [ ] 对比本地小模型与云端 API 在工具调用准确率上的差异
-- **验收标准**：写出一个可复用的 `llm_client.py`，支持稳定工具调用与结构化输出。
-
-### U07 · 手写 ReAct / Plan-and-Execute Agent 核心循环
+### U05 · 授权范围护栏（Scope Guard）与 GitHub 网安 Skills 蒸馏接入
 - **环境**：本地 Mac（0 点） | **状态**：`todo`
-- [ ] 不借助 LangChain 等重框架，手写 150 行以内的 ReAct 循环（Thought → Tool Call → Observation → Final Answer）
-- [ ] 加入工程护栏：最大步数限制、重复工具调用检测、超时控制与 Token 上下文截断
-- [ ] 接入 3 个本地工具（文件读写、Shell 查询、网页/文档搜索）完成一个多步任务
-- **验收标准**：Agent 能自主拆解并完成至少 3 步串联的工具调用任务，且不会死循环。
+- [ ] 为 `pagent` 网安工作流设计强制 **Scope 白名单校验**（仅允许访问声明的本地靶场/授权域名/本地源码目录，越界直接 Fail-Closed 拦截）并保留高危命令 HITL 审批
+- [ ] 挑选 GitHub 优质白盒/黑盒网安 Skill 作为原料，按 `RSI_BLUEPRINT` 蒸馏压缩为 **400–600 token 的精简 `SKILL.md`**（事实地图 + 排查 SOP，绝不原样堆砌），并用 `cmd/rsi` 验证正向增益
+- [ ] 接入/验证核心工具链：白盒主线（`rg` / `semgrep` / `git diff` / 单测复现）、CTF 副线（Python 沙箱 / 逆向工具）、黑盒预备（已有 `mcp.chrome.json` Chrome DevTools MCP）
+- **验收标准**：`pagent` 能在严格授权边界内自主完成多步白盒代码审计与本地靶场取证。
 
-### U08 · MCP（Model Context Protocol）开发与接入
+### U06 · 白盒审计轨迹采集与 Step-DPO 偏好对构建
 - **环境**：本地 Mac（0 点） | **状态**：`todo`
-- [ ] 学习 MCP 架构（Host / Client / Server、Tools / Resources / Prompts）
-- [ ] 用官方 Python `mcp` SDK 写一个自定义本地 MCP Server（例如封装本地任务管理或视频素材目录管理）
-- [ ] 在自己 U07 的 Agent 或客户端中连接该 MCP Server 并完成端到端调用
-- **验收标准**：独立写出并调通 1 个自定义 MCP Server。
+- [ ] 从公开 GHSA / OSV / 开源项目历史安全修复提交中筛选 20~30 个代表性漏洞样本（SQLi / SSRF / 越权 / 路径穿越 / 反序列化 / 竞态等），构建隔离源码快照
+- [ ] 用 `pagent` 执行白盒审计并沉淀不可变 JSONL Trace，借助离线策展标注 `curated_positive`（含完整工具调用与根因定位）
+- [ ] 从“误报/漏报/盲猜 → 补读源码验证 → 正确定位”的分叉轨迹中提取首批 **Step-DPO** 偏好对 `(prompt/prefix, chosen, rejected)`
+- **验收标准**：产出可复用的白盒轨迹导出脚本与首批高质量 SFT + Step-DPO 矿池。
 
-### U09 · Agent 记忆、RAG 与状态持久化
+### U07 · 本地靶场 / CTF 轨迹采集与 DPO 混配（接 `Code_Vulnerability_Security_DPO`）
 - **环境**：本地 Mac（0 点） | **状态**：`todo`
-- [ ] 给 Agent 加上会话历史持久化（SQLite/JSON）与摘要压缩（超出窗口自动总结早期对话）
-- [ ] 实现轻量本地知识检索（BM25 + 向量检索混合，例如用于检索“视频生成优秀 Prompt 库”）
-- [ ] 验证 Agent 在跨会话场景下能记住用户偏好并召回正确知识片段
-- **验收标准**：重启程序后能恢复任务状态，并能基于检索结果提升回答质量。
+- [ ] 在本地 Docker 靶场与公开合法 CTF 题目上跑通 `pagent` 实战解题，采集端到端验证通过轨迹（副线 30%）
+- [ ] 将 `pagent` 真实 Step-DPO 分叉对与 HF `CyberNative/Code_Vulnerability_Security_DPO` 精选子集整合，清洗冗余脚手架噪音，并混配 ~20% 通用代码/推理样本防灾难性遗忘
+- [ ] 校验最终 v1 后训练数据集分布（白盒 70% / CTF 靶场 30% + 通用防遗忘占比与序列长度分布）
+- **验收标准**：产出可直接上 A100 的网安后训练数据集 `sec_sft_v1.jsonl` 与 `sec_dpo_v1.jsonl`。
 
-### U10 · Agent 评测（Eval）与可观测性
-- **环境**：本地 Mac（0 点） | **状态**：`todo`
-- [ ] 为你的 Agent 写一套 15~20 条自动化评测集（涵盖正常路径、参数缺失、工具报错、越界请求）
-- [ ] 记录每次运行的 Trace（每步耗时、Token 数、工具调用序列、成败原因）
-- [ ] 针对评测中暴露的 2~3 个失败案例优化 System Prompt 或工具描述，重跑对比通过率
-- **验收标准**：产出可重复运行的评测脚本与优化前后对比表。
+### U08 · 网安定向外科手术 SFT + Step-DPO 联合后训练（v1）
+- **环境**：Colab A100（~25 点） | **状态**：`todo`
+- [ ] 在 Colab A100 上对 `Muse-Glimmer-1.5-30B-Uncensored` 执行正式版长上下文 QLoRA SFT（覆盖完整多轮工具轨迹）
+- [ ] 基于 SFT checkpoint 衔接 `TRL DPOTrainer` 跑通小规模 Step-DPO 偏好对齐，观察 `rewards/margins` 与 `rewards/accuracies`
+- [ ] 导出 `muse-1.5-30b-sec-v1` 并在冻结 `eval/sec-bench` 上与 U04 基线做同题对比
+- **验收标准**：v1 模型在冻结网安评测集上相对基线有可量化提升，且纯推理哨兵题不退化。
 
 ---
 
-## 阶段三：视频生成原理与实战（U11–U15 · 预算 ~80 点）
+## 阶段三：RLVR / GRPO 推理强化与 RSI 演化（U09–U12 · 预算 ~75 点）
 
-### U11 · 视频生成技术栈与原理地图
+### U09 · 确定性安全 Reward 函数与沙箱判分器设计
 - **环境**：本地 Mac（0 点） | **状态**：`todo`
-- [ ] 梳理现代视频生成核心组件：3D VAE（时空压缩）、DiT（Diffusion Transformer）、Flow Matching、文本编码器（T5/UMT5）
-- [ ] 对比主流开源视频模型（Wan 2.1 / LTX-Video / CogVideoX / HunyuanVideo）的显存需求与擅长场景
-- [ ] 准备好 U12 要用的 Colab Diffusers 推理脚本与 5 组英文运镜测试 Prompt
-- **验收标准**：明确 24GB（L4）与 40/80GB（A100）分别能跑哪些模型与分辨率。
+- [ ] 针对三类可客观验证的任务编写确定性 Python Reward Function：CTF Flag 校验、本地靶场 PoC 触发断言（HTTP/单测结果）、白盒漏洞文件+行号+CWE+根因结构化判分
+- [ ] 设计复合奖励防 Reward Hacking（正确性主分 + 结构/格式分 + 推理规范分 + 误报惩罚）
+- [ ] 在本地用历史 Trace 离线回放校验判分器准确性，确保零误判/漏判
+- **验收标准**：产出可在训练循环中高速稳定执行的确定性安全 Reward 模块。
 
-### U12 · Diffusers 上手开源视频模型推理（T2V & I2V）
-- **环境**：Colab L4（~15 点） | **状态**：`todo`
-- [ ] 在 Colab L4 上用 `diffusers` 跑通轻量开源视频模型（推荐 **LTX-Video** 或 **Wan 2.1 1.3B**）文生视频（T2V）
-- [ ] 跑通图生视频（I2V），准备 2 张参考图测试首帧保持与运动自然度
-- [ ] 系统对比不同步数（steps）、引导系数（guidance scale）、帧数与分辨率对耗时、显存和画质的影响
-- **验收标准**：导出至少 4 段本地可播放的 MP4 对比样本并记录最佳参数组合。
+### U10 · GRPO（RLVR）强化网安多步推理实战
+- **环境**：Colab A100（~35 点） | **状态**：`todo`
+- [ ] 使用 Unsloth / TRL GRPO 模板接入 U09 的安全 Reward 函数，在 A100 上对 `muse-1.5-30b-sec-v1` 跑通定向 RLVR 训练
+- [ ] 监控每步 reward 均值、组内方差、KL 散度与生成长度变化，防止模型坍缩或套话刷分
+- [ ] 保存 GRPO checkpoint，抽测推理链路对比 SFT/DPO 与 GRPO 在复杂多步漏洞分析上的差异
+- **验收标准**：在真实安全可验证任务上跑通 GRPO 并观察到 reward 曲线与解题推理质量提升。
 
-### U13 · ComfyUI 视频工作流与推理加速（量化 / TeaCache）
-- **环境**：Colab L4（~20 点） | **状态**：`todo`
-- [ ] 在 Colab 部署 ComfyUI（或 Headless API 模式）并加载主流视频工作流（如 Wan 2.1 / LTX-Video 工作流）
-- [ ] 实战推理加速技巧：FP8/GGUF 量化加载、CPU Offload、**TeaCache / SageAttention** 等加速方案对比
-- [ ] 测试可控生成能力：首尾帧控制（First-Last Frame）或提示词增强节点
-- **验收标准**：保存一份可复用的 ComfyUI Workflow JSON，并测出加速前后的单条生成耗时。
+### U11 · Harness RSI 自动演化与 SIM 跨代重验
+- **环境**：本地 Mac + Colab L4（~20 点） | **状态**：`todo`
+- [ ] 将后训练模型接入 `cmd/rsi`，围绕当前 Top 失败模式运行隔离 worktree 的 Harness/Skill 演化实验（`rsi lint` + 双层审查 + 配对筛选）
+- [ ] 执行 **SIM 跨代消融重验**：测试哪些旧安全 Skill 已被模型权重内化，自动卸载冗余提示词以节省 Token、释放上下文窗口
+- [ ] 记录模型权重 + Harness 协同后的整体通过率与单题成本变化
+- **验收标准**：完成“飞轮二反哺飞轮一”闭环，拿到精简后更高性价比的网安 Harness。
 
-### U14 · 大尺寸视频模型对比实验（A100 专场）
-- **环境**：Colab A100（~25 点，严格控制在 2 小时内） | **状态**：`todo`
-- [ ] 在 A100 上跑通更高画质模型（如 **Wan 2.1 14B 量化版** 或 **CogVideoX-5B**）
-- [ ] 用与 U12 相同的 5 组测试 Prompt 生成对比视频，评估物理规律、运镜稳定性与人物一致性
-- [ ] 将生成的视频与参数归档回本地/Google Drive，立刻断开 A100
-- **验收标准**：形成一套小模型（L4）vs 大模型（A100）的画质/成本选型结论。
-
-### U15 · 视频模型 LoRA 微调初体验
-- **环境**：Colab L4/A100（~20 点） | **状态**：`todo`
-- [ ] 准备 10~15 段短素材（或特定画风图/视频片段）并做好自动打标（Captioning）
-- [ ] 使用开源训练框架（如 `diffusion-pipe` / `musubi-tuner` / `finetrainers`）跑通一次小步数（如 200~500 steps）视频 LoRA 训练
-- [ ] 加载训练好的 LoRA 生成 2 段测试视频，验证风格/主体迁移效果
-- **验收标准**：完整走通“素材准备 → 打标 → LoRA 训练 → 推理挂载”全流程。
+### U12 · v2 迭代后训练与全量回归健康审计
+- **环境**：Colab A100（~20 点） | **状态**：`todo`
+- [ ] 聚合 U08–U11 暴露的新高价值失败轨迹与 `/learn` 策展样本，构建 v2 增量数据集
+- [ ] 跑通 `muse-1.5-30b-sec-v2` 迭代训练与量化导出
+- [ ] 在独立 Holdout 集（含白盒/黑盒/CTF 新题 + 无工具纯推理哨兵题）做全量盲测审计，确认达到实战上线标准
+- **验收标准**：稳定可用的 `muse-1.5-30b-sec-v2` + 版本化网安 `pagent` Harness。
 
 ---
 
-## 阶段四：三合一综合实战 Capstone（U16–U20 · 预算 ~35 点）
+## 阶段四：白盒 / 黑盒 / CTF 实战与赏金闭环（U13–U16 · 预算 ~28 点）
 
-> **项目目标**：打造一个 **「自动化短视频分镜与生成 Agent」**——输入一句话创意，Agent 自动规划分镜、调用你微调的 LLM 生成专业运镜 Prompt、触发 Colab 视频模型批量出片并拼接成片。
+### U13 · 白盒 N-day 变体挖掘（Variant Analysis）流水线
+- **环境**：本地 Mac + Colab L4（~8 点） | **状态**：`todo`
+- [ ] 搭建“公开 CVE 根因抽象 → `SKILL.md` 检测模式 → `pagent` 批量扫描授权开源仓库/插件/SDK”的半自动白盒变体审计流水线
+- [ ] 加入自动去重、可达性二次复核与最小复现单测/PoC 验证，把误报率压到人工可快速审核水平
+- [ ] 对 2~3 个有赏金或公开致谢机制的开源项目完成一轮真实白盒审计演练
+- **验收标准**：跑通高信噪比白盒审计流程，能稳定筛出可复现的代码级缺陷候选。
 
-### U16 · 系统架构设计与接口联调
-- **环境**：本地 Mac（0 点） | **状态**：`todo`
-- [ ] 设计端到端数据流：`用户创意 → 分镜 Agent → 微调 Prompt LLM → 视频生成后端 → FFmpeg 拼接`
-- [ ] 定义分镜 JSON Schema（镜头号、景别、运镜、英文 Prompt、时长、首帧参考）
-- [ ] 搭好本地项目骨架与配置文件
-- **验收标准**：架构图与 JSON Schema 落地，模块间可用 Mock 数据跑通。
+### U14 · 黑盒逻辑漏洞与 Chrome MCP 协同审计
+- **环境**：本地 Mac + Colab L4（~8 点） | **状态**：`todo`
+- [ ] 结合 `pagent` + `chrome-devtools-mcp`，构建面向授权 Bug Bounty / SRC 范围的半自动黑盒状态机审计工作流（聚焦扫描器难检出的 IDOR / 越权 / 业务竞态 / SSRF / OAuth 误配）
+- [ ] 强制绑定目标 Scope 清单与低频请求节流，所有写操作/敏感请求保持 HITL 人工确认
+- [ ] 在真实授权赏金项目或高仿真靶场上完成端到端黑盒逻辑审计实战
+- **验收标准**：形成“人工定方向与把关 + Agent 并发梳理接口与状态机”的高效人机协同模式。
 
-### U17 · 串联本地微调 LLM + 分镜规划 Agent
-- **环境**：本地 Mac（0 点） | **状态**：`todo`
-- [ ] 将 U03 导出的本地 GGUF 模型通过 `llama-server` 接入 Agent，专门承担“中文创意 → 视频模型英文运镜 Prompt”改写
-- [ ] 让 Agent 支持将一句话扩写为 3~4 个连贯分镜，并自动校验 Prompt 规范性
-- [ ] 跑通本地端到端脚本，输出完整 `storyboard.json`
-- **验收标准**：输入任意主题，30 秒内生成高质量、结构化的 3~4 镜分镜表。
+### U15 · CTF 实战刷题与高质量漏洞报告自动化
+- **环境**：本地 Mac + Colab L4（~8 点） | **状态**：`todo`
+- [ ] 在合法 CTF 平台实战检验 `pagent` + `muse-1.5-30b-sec-v2`，持续用 `/learn` 回收高价值解题轨迹反哺数据湖
+- [ ] 封装标准化漏洞报告生成 Skill（自动汇总受影响组件、精确复现步骤、脱敏证据、CVSS 影响评估与修复建议），大幅缩短提交审核周期
+- [ ] 建立个人漏洞挖掘看板（目标范围、提交状态、有效率、拒收原因复盘）
+- **验收标准**：打通“发现 → 复现验证 → 专业报告输出 → `/learn` 沉淀”的完整变现工作流。
 
-### U18 · 封装 Colab 视频生成推理接口
-- **环境**：Colab L4（~15 点） + 本地 Mac | **状态**：`todo`
-- [ ] 在 Colab 上启动轻量视频生成服务（ComfyUI API 或 FastAPI 包装 `diffusers`）
-- [ ] 实现本地 Agent 向 Colab 提交分镜生成任务、轮询状态并自动拉回 MP4 文件
-- [ ] 跑通单镜头端到端远程调用并做好异常重试
-- **验收标准**：本地一条命令可触发 Colab 生成视频并自动下载到本地目录。
-
-### U19 · 批量出片、自动化质检与成片拼接
-- **环境**：Colab L4（~15 点） + 本地 Mac | **状态**：`todo`
-- [ ] 跑通完整的 3~4 镜头批量生成，支持前镜尾帧作为后镜首帧（I2V 衔接）提升连贯性
-- [ ] 用本地 `ffmpeg` 自动将多段镜头拼接、统一帧率/分辨率并输出最终短片
-- [ ] 给 Agent 加上基础质检逻辑（检查文件完整性、时长、分辨率，失败镜头支持单镜重生成）
-- **验收标准**：生成至少 1 条完整的 15~20 秒多镜头 AI 短片。
-
-### U20 · 复盘整理、文档沉淀与下一步规划
-- **环境**：本地 Mac（0 点） + 可选 Colab（~5 点） | **状态**：`todo`
-- [ ] 整理项目 README、运行步骤、演示成片与踩坑笔记
-- [ ] 核算 200 点 Colab 实际消耗情况，总结各卡型最佳使用姿势
-- [ ] 规划下一阶段深造方向（如更大规模 RLHF/Agentic RL、长视频一致性、或个人产品化）
-- **验收标准**：拥有一套可展示、可复现的完整作品集仓库。
+### U16 · 200 点复盘、资产归档与持续变现迭代
+- **环境**：本地 Mac + 可选 Colab（~4 点） | **状态**：`todo`
+- [ ] 复盘全部 200 点 Colab 算力投入产出比（L4 vs A100、SFT vs DPO vs GRPO 各自边际收益）
+- [ ] 整理脱敏后的训练脚本、网安评测基准、Skills 与部署手册归档
+- [ ] 规划下一周期进化：按实战有效漏洞反馈扩充专项变体库，或平滑迁移至下一代更强开源基座模型
+- **验收标准**：沉淀一套可持续自我迭代、低成本运行的个人 AI 网安审计与赏金作战系统。

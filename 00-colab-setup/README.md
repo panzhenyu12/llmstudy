@@ -254,3 +254,4 @@ colab usage      # 确认 Usage rate: 0.00/hr 及剩余 compute units
 - [scripts/start_server.sh](./scripts/start_server.sh)：L4 最优参数启动 `llama-server`（18080 端口、`--fit on -np 1 -c 204800`、`mmproj` 多模态）
 - [scripts/ask.py](./scripts/ask.py)：单次流式提问 CLI（支持 `--think`）
 - [scripts/chat.py](./scripts/chat.py)：多轮交互式命令行对话 CLI（支持 `--think`、`/clear`）
+- [models.md](./models.md)：M1 16GB 本地（0 点）与 Colab L4 备忘模型选型清单（MiniCPM5 / Qwen3.5-9B / Inkling-2-Mini 等）

@@ -28,3 +28,6 @@ outputs/
 *.mkv
 *.tar.gz
 *.zip
+
+# Standalone sub-repositories
+02-agent/pagent/
